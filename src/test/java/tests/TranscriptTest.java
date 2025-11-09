@@ -3,8 +3,10 @@ package tests;
 import base.BaseTest;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import pages.DuoConfirmDevicePage;
 import pages.MicrosoftPasswordPage;
 import pages.NeuLoginPage;
+import pages.StaySignedInPage;
 
 import java.util.Map;
 
@@ -39,6 +41,16 @@ public class TranscriptTest extends BaseTest {
             System.out.println("Please complete Duo 2FA manually. Pausing for 15 seconds.");
             Thread.sleep(15000); // Pause for manual 2FA
             takeScreenshot(scenarioName, "Step1d_After2FA");
+
+            // Handle "Is this your device?" confirmation
+            DuoConfirmDevicePage confirmDevicePage = new DuoConfirmDevicePage(driver);
+            confirmDevicePage.clickYes();
+            takeScreenshot(scenarioName, "Step1e_DeviceConfirmed");
+
+            // Handle "Stay signed in?" confirmation
+            StaySignedInPage staySignedInPage = new StaySignedInPage(driver);
+            staySignedInPage.clickNo();
+            takeScreenshot(scenarioName, "Step1f_StaySignedIn");
 
             // TODO: We are now logged in. Next step is to interact with the Student Hub.
 
