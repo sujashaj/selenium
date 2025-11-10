@@ -18,16 +18,22 @@ public class CSVDataReader {
 
             // Read header row
             if ((line = br.readLine()) != null) {
-                headers = line.split(",");
+                headers = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
             }
 
             // Read data rows
             while ((line = br.readLine()) != null) {
-                String[] values = line.split(",");
+                String[] values = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
                 Map<String, String> rowData = new HashMap<>();
 
                 for (int i = 0; i < headers.length && i < values.length; i++) {
-                    rowData.put(headers[i].trim(), values[i].trim());
+                    String header = headers[i].trim();
+                    String value = values[i].trim();
+                    // Remove leading/trailing quotes if present
+                    if (value.startsWith("\"") && value.endsWith("\"")) {
+                        value = value.substring(1, value.length() - 1);
+                    }
+                    rowData.put(header, value);
                 }
 
                 testData.add(rowData);
