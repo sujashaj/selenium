@@ -36,6 +36,7 @@ build/
 .vscode/
 .idea/
 screenshots/
+downloads/
 
 ### Mac OS ###
 .DS_Store

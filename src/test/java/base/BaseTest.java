@@ -28,6 +28,7 @@ import java.util.Map;
 public class BaseTest {
     protected WebDriver driver;
     protected WebDriverWait wait;
+    protected String testRunTimestamp;
 
     @BeforeMethod
     public void setUp() {
@@ -38,6 +39,7 @@ public class BaseTest {
 
         driver = new ChromeDriver(options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(60));
+        testRunTimestamp = new SimpleDateFormat("'TestRun'_yyyyMMdd_HHmmss").format(new Date());
     }
 
     protected void takeScreenshot(String scenarioName, String stepName) {
@@ -46,7 +48,7 @@ public class BaseTest {
             File source = ts.getScreenshotAs(OutputType.FILE);
 
             String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-            Path screenshotDir = Paths.get("screenshots", scenarioName);
+            Path screenshotDir = Paths.get("screenshots", scenarioName, testRunTimestamp);
             Files.createDirectories(screenshotDir);
 
             String fileName = stepName + "_" + timestamp + ".png";
