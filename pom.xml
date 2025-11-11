@@ -52,4 +52,23 @@
             <version>${poi.version}</version>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>src/test/resources/testng.xml</suiteXmlFile>
+                    </suiteXmlFiles>
+                    <forkCount>0</forkCount> <!-- Ensures tests run in the same JVM process -->
+                    <threadCount>1</threadCount> <!-- Limits TestNG to a single thread -->
+                    <perCoreThreadCount>false</perCoreThreadCount>
+                    <parallel>none</parallel> <!-- Disables parallel execution -->
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

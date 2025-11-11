@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Selenium Automation Suite">
+    <test name="All Tests">
+        <classes>
+            <class name="tests.AcademicCalendarTest"/>
+            <class name="tests.CalendarTest"/>
+            <class name="tests.DatasetDownloadTest"/>
+            <class name="tests.SnellLibraryTest"/>
+            <class name="tests.TranscriptTest"/>
+        </classes>
+    </test>
+</suite>
