@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import org.testng.annotations.DataProvider;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.DuoConfirmDevicePage;
@@ -13,12 +14,11 @@ import pages.MyTranscriptPage;
 import pages.MyTranscriptLoginPage;
 import pages.DuoPushPage;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.print.PrintOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import utils.CSVDataReader;
 
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -28,27 +28,39 @@ import java.util.Map;
 
 public class TranscriptTest extends BaseTest {
 
-    @Test
-    public void testDownloadTranscript() {
+    @DataProvider(name = "transcriptData")
+    public Object[][] getTranscriptData() {
+        return CSVDataReader.getTestDataForDataProvider("src/test/resources/testdata/transcript_data.csv");
+    }
+
+    @Test(dataProvider = "transcriptData")
+    public void testDownloadTranscript(Map<String, String> testData) {
         String scenarioName = "Scenario1_DownloadTranscript";
 
         try {
+            // Extract data from the map
+            Map<String, String> commonLogin = getCommonLoginCredentials();
+            String username = commonLogin.get("username");
+            String password = commonLogin.get("password");
+            String transcriptUsername = testData.get("transcriptUsername");
+            String transcriptLevel = testData.get("transcriptLevel");
+            String transcriptType = testData.get("transcriptType");
+
             // Step 1: Login Process
             driver.get("https://me.northeastern.edu/");
             takeScreenshot(scenarioName, "Step1_NavigateToMyNEU");
 
             NeuLoginPage neuLoginPage = new NeuLoginPage(driver);
-            String username = "shaj.s@northeastern.edu";
             neuLoginPage.enterUsername(username);
             takeScreenshot(scenarioName, "Step1a_UsernameEntered");
             neuLoginPage.clickNext();
             takeScreenshot(scenarioName, "Step1b_NextClicked");
 
             MicrosoftPasswordPage passwordPage = new MicrosoftPasswordPage(driver);
-            String password = "Holymaryangel@123";
             passwordPage.enterPassword(password);
             takeScreenshot(scenarioName, "Step1c_PasswordEntered");
             passwordPage.clickSignIn();
+            Assert.assertTrue(driver.getTitle().contains("Duo Security") || driver.getTitle().contains("Stay signed in?"), "Expected Duo or Stay Signed In page after login.");
 
             // Step 1d: After 2FA (This step is now handled by DuoPushPage)
             DuoConfirmDevicePage confirmDevicePage = new DuoConfirmDevicePage(driver);
@@ -72,6 +84,7 @@ public class TranscriptTest extends BaseTest {
             // Step 4: Click on My Transcript
             resourcesPage.clickMyTranscript();
             takeScreenshot(scenarioName, "Step4_ClickedMyTranscript");
+            Assert.assertTrue(driver.getWindowHandles().size() > 1, "Expected a new tab to open for My Transcript.");
 
             // Handle new tab for My Transcript login
             String originalWindow = driver.getWindowHandle();
@@ -82,10 +95,8 @@ public class TranscriptTest extends BaseTest {
                 }
             }
             takeScreenshot(scenarioName, "Step4a_SwitchedToTranscriptLogin");
-
             MyTranscriptLoginPage myTranscriptLoginPage = new MyTranscriptLoginPage(driver);
             // Step 4a: Login to My Transcript (if required)
-            String transcriptUsername = "shaj.s";
             myTranscriptLoginPage.enterUsername(transcriptUsername);
             takeScreenshot(scenarioName, "Step4b_TranscriptUsernameEntered");
             myTranscriptLoginPage.enterPassword(password);
@@ -104,15 +115,17 @@ public class TranscriptTest extends BaseTest {
 
             // Explicit wait for the My Transcript page to load and the transcript level dropdown to be visible
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("levl")));
+            Assert.assertTrue(driver.getTitle().contains("Academic Transcript Options"), "Expected Academic Transcript Options page after Duo push.");
 
             // Step 5: Select 'Graduate' in the Transcript Level field, and 'Audit Transcript' in the Transcript Type field. Click on 'Submit'
             MyTranscriptPage myTranscriptPage = new MyTranscriptPage(driver);
-            myTranscriptPage.selectTranscriptLevel("Graduate");
+            myTranscriptPage.selectTranscriptLevel(transcriptLevel);
             takeScreenshot(scenarioName, "Step5a_SelectedTranscriptLevel");
-            myTranscriptPage.selectTranscriptType("Audit Transcript");
+            myTranscriptPage.selectTranscriptType(transcriptType);
             takeScreenshot(scenarioName, "Step5b_SelectedTranscriptType");
             myTranscriptPage.clickSubmit();
             takeScreenshot(scenarioName, "Step5c_ClickedSubmit");
+            Assert.assertTrue(driver.getTitle().contains("Academic Transcript"), "Expected My Transcript view page after submission.");
 
             // Step 6: Save the page as PDF using CDP command
             PrintOptions printOptions = new PrintOptions();

@@ -10,8 +10,9 @@ import pages.ResourcesPage;
 import pages.StaySignedInPage;
 import pages.StudentHubPage;
 import pages.AcademicCalendarPage;
-import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.Map;
 
 public class AcademicCalendarTest extends BaseTest {
 
@@ -20,22 +21,26 @@ public class AcademicCalendarTest extends BaseTest {
         String scenarioName = "Scenario5_UpdateAcademicCalendar";
 
         try {
+            // Extract common login credentials
+            Map<String, String> commonLogin = getCommonLoginCredentials();
+            String username = commonLogin.get("username");
+            String password = commonLogin.get("password");
             // Step 1: Navigate to Student Hub URL and Login
             driver.get("https://student.me.northeastern.edu/");
             takeScreenshot(scenarioName, "Step1_NavigateToStudentHub");
+            Assert.assertTrue(driver.getTitle().contains("Student Hub"), "Failed to navigate to Student Hub.");
 
             NeuLoginPage neuLoginPage = new NeuLoginPage(driver);
-            String username = "shaj.s@northeastern.edu"; // Assuming same username for Student Hub login
             neuLoginPage.enterUsername(username);
             takeScreenshot(scenarioName, "Step1a_UsernameEntered");
             neuLoginPage.clickNext();
             takeScreenshot(scenarioName, "Step1b_NextClicked");
 
             MicrosoftPasswordPage passwordPage = new MicrosoftPasswordPage(driver);
-            String password = "Holymaryangel@123"; // Assuming same password for Student Hub login
             passwordPage.enterPassword(password);
             takeScreenshot(scenarioName, "Step1c_PasswordEntered");
             passwordPage.clickSignIn();
+            Assert.assertTrue(driver.getTitle().contains("Duo Security") || driver.getTitle().contains("Stay signed in?"), "Expected Duo or Stay Signed In page after login.");
 
             // Step 1d: Handle Duo Confirm Device
             DuoConfirmDevicePage confirmDevicePage = new DuoConfirmDevicePage(driver);
@@ -46,6 +51,7 @@ public class AcademicCalendarTest extends BaseTest {
             StaySignedInPage staySignedInPage = new StaySignedInPage(driver);
             staySignedInPage.clickNo();
             takeScreenshot(scenarioName, "Step1e_StaySignedIn");
+            Assert.assertTrue(driver.getTitle().contains("Student Hub"), "Expected Student Hub page after 'Stay Signed In' selection.");
 
             // Step 2: Click on Resources
             StudentHubPage hubPage = new StudentHubPage(driver);
@@ -60,6 +66,7 @@ public class AcademicCalendarTest extends BaseTest {
             // Step 4: Click on 'Academic Calendar' from Resources
             resourcesPage.clickAcademicCalendar();
             takeScreenshot(scenarioName, "Step4_ClickedAcademicCalendarFromResources");
+            Assert.assertTrue(driver.getWindowHandles().size() > 1, "Expected a new tab to open for Academic Calendar.");
 
             // Handle new tab
             String originalWindow = driver.getWindowHandle();
@@ -70,11 +77,13 @@ public class AcademicCalendarTest extends BaseTest {
                 }
             }
             takeScreenshot(scenarioName, "Step4a_SwitchedToAcademicCalendarTab");
+            Assert.assertTrue(driver.getTitle().contains("Calendar"), "Expected Calendar page in new tab.");
 
             // Step 5: Click on 'Academic Calendar' under Northeastern University Registrar
             AcademicCalendarPage academicCalendarPage = new AcademicCalendarPage(driver);
             academicCalendarPage.clickAcademicCalendarLink();
             takeScreenshot(scenarioName, "Step5_ClickedAcademicCalendarUnderRegistrar");
+            Assert.assertTrue(driver.getTitle().contains("Academic Calendar"), "Expected Academic Calendar view page.");
 
             // Step 6: Scroll down to the calendars and uncheck a checkbox
             scrollToEndOfPage();
@@ -85,6 +94,7 @@ public class AcademicCalendarTest extends BaseTest {
             takeScreenshot(scenarioName, "Step6b_SwitchedToIframe");
             academicCalendarPage.uncheckMixItem1Checkbox();
             takeScreenshot(scenarioName, "Step6c_UncheckedCheckbox");
+            // Assert that the checkbox is unchecked (if possible, by re-reading its state)
             academicCalendarPage.switchToDefaultContent();
             takeScreenshot(scenarioName, "Step6d_SwitchedToDefaultContent");
 

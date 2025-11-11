@@ -71,6 +71,12 @@ public class BaseTest {
         return testData.isEmpty() ? new HashMap<>() : testData.get(0);
     }
 
+    protected Map<String, String> getCommonLoginCredentials() {
+        String filePath = "src/test/resources/testdata/common_login_data.csv";
+        List<Map<String, String>> loginData = CSVDataReader.getTestData(filePath);
+        return loginData.isEmpty() ? new HashMap<>() : loginData.get(0);
+    }
+
     @AfterMethod
     public void tearDown(ITestResult result) {
         if (driver != null) {
